@@ -2,47 +2,125 @@
 #include "../includes/Intern.hpp"
 #include "../includes/AForm.hpp"
 
-/*int main() {
-    std::cout << "===== Bureaucrat creat =====" << std::endl;
+#include <iostream>
+#include <ctime>
+#include <cstdlib>
+#include "../includes/Bureaucrat.hpp"
+#include "../includes/Intern.hpp"
+#include "../includes/AForm.hpp"
+
+static void separator(const std::string &t) {
+    std::cout << "\n========== " << t << " ==========\n";
+}
+
+/*static void run(Intern &intern, Bureaucrat &boss,
+                const std::string &name, const std::string &target)
+{
+    AForm *f = 0;
+
+    separator("Intern.makeForm(\"" + name + "\", \"" + target + "\")");
+    try
+    {
+        f = intern.makeForm(name, target);
+        if (!f)
+        {
+            std::cout << "-> returned NULL\n";
+            return;
+        }
+
+        boss.signForm(*f);
+        boss.executeForm(*f);
+    }
+    catch (std::exception &e)
+    {
+        std::cout << "Exception: " << e.what() << std::endl;
+    }
+
+    delete f;
+}
+
+int main()
+{
+    std::srand(static_cast<unsigned int>(std::time(NULL)));
+
     Bureaucrat boss("Boss", 1);
-    Bureaucrat intern("Intern", 150);
+    Intern intern;
 
-    std::cout << boss << std::endl;
-    std::cout << intern << std::endl;
-
-    std::cout << "\n===== Form creat =====" << std::endl;
-    ShrubberyCreationForm shrubbery("home");
-    RobotomyRequestForm robotomy("Bender");
-    PresidentialPardonForm presidential("One person");
-
-    std::cout << shrubbery << std::endl;
-    std::cout << robotomy << std::endl;
-    std::cout << presidential << std::endl;
-
-    std::cout << "\n===== Execution without sign =====" << std::endl;
-    boss.executeForm(shrubbery);
-
-    std::cout << "\n===== Form of sign =====" << std::endl;
-    boss.signForm(shrubbery);
-    boss.signForm(robotomy);
-    boss.signForm(presidential);
-
-    std::cout << "\n===== Execution by boss =====" << std::endl;
-    boss.executeForm(shrubbery);
-    boss.executeForm(robotomy);
-    boss.executeForm(presidential);
-
-    std::cout << "\n====== Execution too low =====" << std::endl;
-    intern.executeForm(presidential);
-
-    std::cout << "\n===== Test robotomy =====" << std::endl;
-    for (int i = 0; i < 5; i++)
-        boss.executeForm(robotomy);
+    run(intern, boss, "shrubbery creation", "garden");
+    run(intern, boss, "robotomy request", "Wall-e");
+    run(intern, boss, "presidential pardon", "BobyThePrisonner");
+    run(intern, boss, "coffee request", "Intern"); // invalid
 
     return 0;
 }*/
 
-static void separator(const std::string &title) {
+static void safeDelete(AForm *&p) {
+    delete p;
+    p = 0;
+}
+
+int main () {
+    std::srand(static_cast<unsigned int>(std::time(NULL)));
+
+    AForm *shrub = 0;
+    AForm *robo = 0;
+    AForm *pardon = 0;
+    AForm *unknow = 0;
+
+    try {
+        separator("Bureaucrats");
+        Bureaucrat boss("Boss", 1);
+        Bureaucrat intern("Intern", 150);
+        std::cout << boss << std::endl;
+        std::cout << intern << std::endl;
+
+        separator("Intern creates forms");
+        Intern someIntern;
+
+        //If new fail here -> exception -> catch -> cleanup
+        shrub = someIntern.makeForm("shruberry creation", "home");
+        robo = someIntern.makeForm("robotomy request", "Bender");
+        pardon = someIntern.makeForm("presidential pardon", "David David");
+        unknow = someIntern.makeForm("coffee request", "Intern"); //should be 0
+
+        separator("Execute without signing (should fail)");
+        if (shrub) boss.executeForm(*shrub);
+
+        separator("Sign forms");
+        if (shrub) boss.signForm(*shrub);
+        if (robo) boss.signForm(*robo);
+        if (pardon) boss.signForm(*pardon);
+
+        separator("Execute forms (should work)");
+        if (shrub) boss.executeForm(*shrub);
+        if (robo) boss.executeForm(*robo);
+        if (pardon) boss.executeForm(*pardon);
+
+        separator("Execute with insufficient grade (should fail)");
+        if (pardon) intern.executeForm(*pardon);
+
+        separator("Robotomy randomness");
+        if (robo) {
+            for (int i = 0; i < 5; ++i)
+                boss.executeForm(*robo);
+        }
+
+        separator("Done");
+    }
+    catch (std::exception &e) {
+        std::cout << "\n[Exception caught in main] " << e.what() << std::endl;
+    }
+
+    safeDelete(shrub);
+    safeDelete(robo);
+    safeDelete(pardon);
+    safeDelete(unknow);
+
+    return 0;
+}
+
+
+/*static void separator(const std::string &title) {
     std::cout << "\n===== " << title << " =====" << std::endl;
 }
 
@@ -88,4 +166,4 @@ int main() {
     delete fail;
 
     return 0;
-}
+}*/
