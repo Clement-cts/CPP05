@@ -8,9 +8,8 @@ RobotomyRequestForm::RobotomyRequestForm(const std::string &target)
 RobotomyRequestForm::~RobotomyRequestForm() {}
 
 void RobotomyRequestForm::executeAction() const {
-    std::cout << "* drilling sound *\n";
     if (std::rand() % 2)
-        std::cout << _target << " has been robotomized successfully\n";
+        std::cout << _target << " has been robotomized successfully " << "* drilling sound *\n";
     else
         std::cout << "Robotomy failed on " << _target << "\n";
 }
