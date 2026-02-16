@@ -78,13 +78,15 @@ int main () {
         Intern someIntern;
 
         //If new fail here -> exception -> catch -> cleanup
-        shrub = someIntern.makeForm("shruberry creation", "home");
+        shrub = someIntern.makeForm("shrubbery creation", "home");
         robo = someIntern.makeForm("robotomy request", "Bender");
         pardon = someIntern.makeForm("presidential pardon", "David David");
         unknow = someIntern.makeForm("coffee request", "Intern"); //should be 0
 
         separator("Execute without signing (should fail)");
         if (shrub) boss.executeForm(*shrub);
+        if (robo) boss.executeForm(*robo);
+        if (pardon) boss.executeForm(*pardon);
 
         separator("Sign forms");
         if (shrub) boss.signForm(*shrub);
